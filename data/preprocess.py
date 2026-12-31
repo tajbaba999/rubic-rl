@@ -1,8 +1,9 @@
-import logging
 import hashlib
-from venv import logger
+import logging
 
 from datasets import Dataset
+
+logger = logging.getLogger(__name__)
 
 REQUIRED_COLUMNS = {
     "question",
@@ -10,14 +11,13 @@ REQUIRED_COLUMNS = {
     "rubric",
 }
 
+
 def preprocess_sample(sample: dict) -> dict:
     question = sample.get("question", "").strip()
     reference_answer = sample.get("reference_answer", "").strip()
-    rubric = sample.get("rubric", "").strip()
+    rubric = sample["rubric"]
 
-    sample_id = hashlib.sha256(
-        question.encode("utf-8")
-    ).hexdigest()
+    sample_id = hashlib.sha256(question.encode("utf-8")).hexdigest()
 
     return {
         "id": sample_id,
@@ -26,21 +26,18 @@ def preprocess_sample(sample: dict) -> dict:
         "rubric": rubric,
     }
 
+
 def preprocess_dataset(dataset: Dataset) -> Dataset:
     missing_columns = REQUIRED_COLUMNS - set(dataset.column_names)
     if missing_columns:
-        raise ValueError(
-            f"Missing required columns: {missing_columns}"
-        )
+        raise ValueError(f"Missing required columns: {missing_columns}")
 
-    logger.info(
-        "Preprocessing %d samples", len(dataset)
-    )
+    logger.info("Preprocessing %d samples", len(dataset))
 
     processed_dataset = dataset.map(
         preprocess_sample,
         remove_columns=dataset.column_names,
-        description="Preprocessing dataset samples",
+        desc="Preprocessing dataset samples",
     )
 
     logger.info(

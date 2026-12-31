@@ -1,5 +1,5 @@
 import logging
-from pprint import pprint
+
 from datasets import Dataset, load_dataset
 
 logger = logging.getLogger(__name__)
@@ -46,6 +46,4 @@ def load_rar_dataset(
 
     logger.info("Selected samples: %d", len(dataset))
 
-    pprint("Sample data:")
-    pprint(dataset[:5])
     return dataset
