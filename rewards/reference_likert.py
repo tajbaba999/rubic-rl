@@ -1,10 +1,8 @@
 import json
 
-from pydantic import BaseModel, Field
-
 from judges.client import JudgeClient
 
-from .common import normalize_score
+from .common import LikertEvaluation, normalize_score
 
 SYSTEM_PROMPT = """
 You are an impartial scientific answer evaluator.
@@ -27,9 +25,8 @@ candidate answer.
 """
 
 
-class ReferenceLikertEvaluation(BaseModel):
-    score: int = Field(ge=1, le=10)
-    reasoning: str
+class ReferenceLikertEvaluation(LikertEvaluation):
+    """Judge rating for an answer assessed against a reference."""
 
 
 class ReferenceLikertReward:
