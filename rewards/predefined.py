@@ -1,53 +1,39 @@
 from judges.client import JudgeClient
-from rewards.explicit import ExplicitReward
 
+from .explicit import ExplicitReward
 
 PREDEFINED_RUBRIC = [
     {
         "title": "Factual correctness",
-        "description": (
-            "The answer contains scientifically "
-            "accurate information."
-        ),
+        "description": ("The answer contains scientifically accurate information."),
         "weight": "essential",
     },
     {
         "title": "Completeness",
-        "description": (
-            "The answer addresses all major "
-            "aspects of the question."
-        ),
+        "description": ("The answer addresses all major aspects of the question."),
         "weight": "essential",
     },
     {
         "title": "Quality of reasoning",
         "description": (
-            "The answer provides logical and "
-            "scientifically sound reasoning."
+            "The answer provides logical and scientifically sound reasoning."
         ),
         "weight": "important",
     },
     {
         "title": "Relevance",
-        "description": (
-            "The answer remains relevant "
-            "to the question."
-        ),
+        "description": ("The answer remains relevant to the question."),
         "weight": "important",
     },
     {
         "title": "Clarity",
-        "description": (
-            "The answer is clear and "
-            "easy to understand."
-        ),
+        "description": ("The answer is clear and easy to understand."),
         "weight": "optional",
     },
     {
         "title": "Scientific misinformation",
         "description": (
-            "The answer contains fabricated "
-            "or misleading scientific claims."
+            "The answer contains fabricated or misleading scientific claims."
         ),
         "weight": "pitfall",
     },
@@ -55,7 +41,6 @@ PREDEFINED_RUBRIC = [
 
 
 class PredefinedReward:
-
     def __init__(self, judge: JudgeClient):
         self.explicit_reward = ExplicitReward(judge)
 

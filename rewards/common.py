@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+
 class LikertEvaluation(BaseModel):
     score: int = Field(ge=1, le=10)
     reasoning: str

@@ -37,11 +37,12 @@ class CriterionEvaluation(BaseModel):
     satisfied: bool
     reasoning: bool
 
+
 class ExplicitEvaluation(BaseModel):
     criteria: list[CriterionEvaluation]
 
 
-class ExplicitEvaluator:
+class ExplicitReward:
     def __init__(self, judge: JudgeClient):
         self.judge = judge
 
@@ -50,27 +51,34 @@ class ExplicitEvaluator:
         prompt: str,
         response: str,
         rubric: list[dict],
-    ) -> ExplicitEvaluation:
+    ) -> float:
 
         criteria = []
         weights = {}
 
-        for index, item in enumerate(rubric):
-
+        for index, item in enumerate(rubric, start=1):
+            criterion_id = str(item.get("id", f"criterion_{index}"))
+            if criterion_id in weights:
+                raise ValueError(f"Duplicate rubric criterion ID: {criterion_id}")
             category = str(item["weight"]).strip().lower()
-            weights[item["id"]] = RUBRIC_WEIGHTS.get(category, 0.5)
+            weights[criterion_id] = RUBRIC_WEIGHTS.get(category, 0.5)
 
-            criteria.append({
-                "criterion_id": item["id"],
-                "description": item["description"],
-                "weight": RUBRIC_WEIGHTS.get(category, 0.5),
-            })
+            criteria.append(
+                {
+                    "criterion_id": criterion_id,
+                    "description": item["description"],
+                    "category": category,
+                    "weight": weights[criterion_id],
+                }
+            )
 
-        user_prompt = json.dumps({
-            "question": prompt,
-            "candidate_answer": response,
-            "criteria": criteria,
-        })
+        user_prompt = json.dumps(
+            {
+                "question": prompt,
+                "candidate_answer": response,
+                "criteria": criteria,
+            }
+        )
 
         result = self.judge.evaluate(
             system_prompt=SYSTEM_PROMPT,
@@ -78,15 +86,17 @@ class ExplicitEvaluator:
             response_format=ExplicitEvaluation,
         )
 
-        self._validate_criteria(result, expected_ids=set(weights),)
+        returned_ids = [item.criterion_id for item in result.criteria]
+        if len(returned_ids) != len(weights) or set(returned_ids) != weights.keys():
+            raise ValueError("Judge must evaluate each rubric criterion exactly once")
 
         weighted_score = sum(
-            weights[item.criterion_id]
-            for item in result.criteria
-            if item.satisfied
+            weights[item.criterion_id] for item in result.criteria if item.satisfied
         )
 
         total_weight = sum(weights.values())
 
         return weighted_score / total_weight if total_weight > 0 else 0
-    
+
+
+ExplicitEvaluator = ExplicitReward

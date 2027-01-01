@@ -22,7 +22,7 @@ class ImplicitEvaluation(BaseModel):
     reasoning: str
 
 
-class ImplicitEvaluator:
+class ImplicitReward:
     def __init__(self, judge: JudgeClient):
         self.judge = judge
 
@@ -35,3 +35,6 @@ class ImplicitEvaluator:
         )
         reward = (result.score - 1) / 9
         return reward
+
+
+ImplicitEvaluator = ImplicitReward

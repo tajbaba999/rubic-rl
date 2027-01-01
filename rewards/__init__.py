@@ -1,13 +1,15 @@
-from .likert import LikeReward
-from .reference_likert import ReferenceLikeReward
-from .implicit import ImplicitReward
-from .predefined import PredefinedReward
+"""Reward classes for evaluating generated answers."""
+
 from .explicit import ExplicitReward
+from .implicit import ImplicitReward
+from .likert import LikertReward
+from .predefined import PredefinedReward
+from .reference_likert import ReferenceLikertReward
 
 __all__ = [
-    "LikertReward",
-    "ReferenceLikertReward",
     "ExplicitReward",
     "ImplicitReward",
+    "LikertReward",
     "PredefinedReward",
+    "ReferenceLikertReward",
 ]
